@@ -12,7 +12,9 @@ import {
   getUserByResetToken,
   clearPasswordResetToken,
   updateUserPassword,
+  getUserById,
 } from "../db";
+import { verifyRefreshToken } from "../_core/jwt";
 import { hashPassword, validatePasswordStrength, generateResetToken } from "../_core/password";
 import { generateAccessToken, generateRefreshToken } from "../_core/jwt";
 
@@ -175,6 +177,48 @@ export const authRouter = router({
   }),
 
   /**
+   * Refresh access token using refresh token
+   */
+  refresh: publicProcedure
+    .input(z.object({ refreshToken: z.string() }))
+    .mutation(async ({ input }) => {
+      try {
+        const decoded = await verifyRefreshToken(input.refreshToken);
+        const user = await getUserById(decoded.userId);
+        
+        if (!user) {
+          throw new TRPCError({
+            code: "UNAUTHORIZED",
+            message: "User not found",
+          });
+        }
+
+        // Generate new tokens
+        const accessToken = await generateAccessToken({
+          userId: user.id,
+          email: user.email!,
+          role: user.role,
+        });
+
+        const refreshToken = await generateRefreshToken({
+          userId: user.id,
+          email: user.email!,
+          role: user.role,
+        });
+
+        return {
+          accessToken,
+          refreshToken,
+        };
+      } catch (error) {
+        throw new TRPCError({
+          code: "UNAUTHORIZED",
+          message: "Invalid refresh token",
+        });
+      }
+    }),
+
+  /**
    * Request password reset
    */
   requestPasswordReset: publicProcedure.input(passwordResetSchema).mutation(async ({ input }) => {
@@ -190,12 +234,13 @@ export const authRouter = router({
 
     await setPasswordResetToken(user.id, resetToken, expiryDate);
 
-    // TODO: Send email with reset link
-    // For now, return token for testing
+    // TODO: Send email with reset link containing resetToken
+    // In production, integrate with email service (SendGrid, AWS SES, etc.)
+    // Email should contain: https://your-domain.com/reset-password?token={resetToken}
+    
     return {
       success: true,
-      message: "Password reset link sent to email",
-      resetToken, // Remove in production
+      message: "If email exists, password reset link will be sent",
     };
   }),
 

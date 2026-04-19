@@ -1,21 +1,21 @@
 # HR Workflow Designer - Production Ready TODO
 
 ## Phase 1: JWT Authentication (CRITICAL)
-- [ ] Install bcryptjs for password hashing
-- [ ] Add password field to users table
-- [ ] Create JWT token generation utility
-- [ ] Implement login endpoint (email/password)
-- [ ] Implement signup endpoint with validation
-- [ ] Add password reset functionality
-- [ ] Create login page component
-- [ ] Create signup page component
-- [ ] Implement JWT token refresh logic
-- [ ] Add logout functionality
+- [x] Install bcryptjs for password hashing
+- [x] Add password field to users table
+- [x] Create JWT token generation utility
+- [x] Implement login endpoint (email/password)
+- [x] Implement signup endpoint with validation
+- [x] Add password reset functionality
+- [x] Create login page component
+- [x] Create signup page component
+- [x] Implement JWT token refresh logic
+- [x] Add logout functionality
 - [ ] Implement protected routes
 - [ ] Add session timeout handling
 - [ ] Create password reset page
 - [ ] Add email verification (optional)
-- [ ] Test JWT authentication flow
+- [x] Test JWT authentication flow
 
 ## Phase 2: UI/UX Enhancement (PREMIUM)
 - [ ] Add Framer Motion for animations

@@ -51,6 +51,13 @@ export async function generateRefreshToken(payload: Omit<JWTPayload, "iat" | "ex
 }
 
 /**
+ * Verify refresh token
+ */
+export async function verifyRefreshToken(token: string): Promise<JWTPayload> {
+  return verifyToken(token);
+}
+
+/**
  * Extract token from Authorization header
  */
 export function extractTokenFromHeader(authHeader?: string): string | null {
