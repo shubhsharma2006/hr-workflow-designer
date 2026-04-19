@@ -306,3 +306,93 @@ export async function updateWorkflowExecution(
   await db.update(workflowExecutions).set(updateData).where(eq(workflowExecutions.id, id));
   return getWorkflowExecutionById(id);
 }
+
+
+// ============================================================================
+// JWT Authentication Queries
+// ============================================================================
+
+export async function getUserByEmail(email: string) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.select().from(users).where(eq(users.email, email)).limit(1);
+  return result.length > 0 ? result[0] : null;
+}
+
+export async function createUserWithPassword(data: {
+  email: string;
+  name: string;
+  passwordHash: string;
+}) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.insert(users).values({
+    email: data.email,
+    name: data.name,
+    passwordHash: data.passwordHash,
+    loginMethod: "jwt",
+    role: "user",
+    createdAt: new Date(),
+    updatedAt: new Date(),
+    lastSignedIn: new Date(),
+  });
+
+  return getUserByEmail(data.email);
+}
+
+export async function updateUserPassword(userId: number, passwordHash: string) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db.update(users).set({ passwordHash, updatedAt: new Date() }).where(eq(users.id, userId));
+}
+
+export async function setPasswordResetToken(userId: number, resetToken: string, expiryDate: Date) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db
+    .update(users)
+    .set({ resetToken, resetTokenExpiry: expiryDate, updatedAt: new Date() })
+    .where(eq(users.id, userId));
+}
+
+export async function getUserByResetToken(resetToken: string) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db
+    .select()
+    .from(users)
+    .where(eq(users.resetToken, resetToken))
+    .limit(1);
+
+  return result.length > 0 ? result[0] : null;
+}
+
+export async function clearPasswordResetToken(userId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db
+    .update(users)
+    .set({ resetToken: null, resetTokenExpiry: null, updatedAt: new Date() })
+    .where(eq(users.id, userId));
+}
+
+export async function verifyUserPassword(email: string, password: string): Promise<boolean> {
+  const user = await getUserByEmail(email);
+  if (!user || !user.passwordHash) return false;
+
+  const { comparePassword } = await import("./_core/password");
+  return comparePassword(password, user.passwordHash);
+}
+
+export async function updateUserLastSignIn(userId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db.update(users).set({ lastSignedIn: new Date() }).where(eq(users.id, userId));
+}

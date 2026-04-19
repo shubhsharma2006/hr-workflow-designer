@@ -15,6 +15,13 @@
       "when": 1776527337131,
       "tag": "0001_wealthy_lightspeed",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1776543665272,
+      "tag": "0002_moaning_vulture",
+      "breakpoints": true
     }
   ]
 }
